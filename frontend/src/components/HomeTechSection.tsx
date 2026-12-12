@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import LogoLoop from '@/components/LogoLoop'
 import { TechLogo } from '@/components/TechLogoLoop'
 import { devWebLogos } from '@/data/devWebLogos'
 import { useImmersiveScroll } from '@/hooks/useImmersiveScroll'
@@ -15,6 +16,8 @@ export function HomeTechSection() {
 
   useScrollScene(rootRef, { enabled: immersive })
   const split = Math.ceil(devWebLogos.length / 2)
+  const rowA = devWebLogos.slice(0, split)
+  const rowB = devWebLogos.slice(split)
 
   return (
     <section
@@ -49,15 +52,46 @@ export function HomeTechSection() {
         </p>
       </div>
 
-      <div className="relative z-10 mx-auto mt-12 w-full max-w-6xl space-y-6 px-5 [--logoloop-logoHeight:32px] sm:px-8 md:space-y-8 md:[--logoloop-logoHeight:42px]">
-        {[devWebLogos.slice(0, split), devWebLogos.slice(split)].map((row, i) => (
+      {/* Móvil: dos carruseles horizontales (sin wrap en varias filas). */}
+      <div className="relative z-10 mt-10 w-full space-y-4 px-1 md:hidden [--logoloop-logoHeight:32px]">
+        <LogoLoop
+          logos={rowA}
+          speed={70}
+          direction="left"
+          logoHeight={32}
+          gap={28}
+          fadeOut
+          fadeOutColor="#000000"
+          scaleOnHover
+          renderItem={(item) => <TechLogo item={item} />}
+          ariaLabel="Tecnologías de desarrollo web, primera fila"
+        />
+        <LogoLoop
+          logos={rowB}
+          speed={70}
+          direction="right"
+          logoHeight={32}
+          gap={28}
+          fadeOut
+          fadeOutColor="#000000"
+          scaleOnHover
+          renderItem={(item) => <TechLogo item={item} />}
+          ariaLabel="Tecnologías de desarrollo web, segunda fila"
+        />
+      </div>
+
+      {/* Escritorio: dos filas en una sola línea con parallax al scroll. */}
+      <div className="relative z-10 mx-auto mt-12 hidden w-full max-w-6xl space-y-6 px-5 sm:px-8 md:block md:space-y-8 md:[--logoloop-logoHeight:42px]">
+        {[rowA, rowB].map((row, i) => (
           <ul
             key={i}
-            className="flex flex-wrap justify-center gap-x-6 gap-y-5 md:gap-x-8"
+            className="flex flex-nowrap items-center justify-center gap-x-6 overflow-hidden md:gap-x-8"
             data-parallax-x={i === 0 ? 2 : -2}
           >
             {row.map((logo, index) => (
-              <li key={index} className="min-w-16"><TechLogo item={logo} /></li>
+              <li key={index} className="min-w-16 shrink-0">
+                <TechLogo item={logo} />
+              </li>
             ))}
           </ul>
         ))}

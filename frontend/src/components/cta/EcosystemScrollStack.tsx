@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { EcosystemBrandMark } from '@/components/cta/EcosystemBrandMark'
 import { EcosystemImmersiveView } from '@/components/cta/EcosystemImmersiveView'
 import { solutionEcosystemIntro, solutionEcosystemItems } from '@/data/siteContent'
 import { useImmersiveScroll } from '@/hooks/useImmersiveScroll'
@@ -10,7 +11,7 @@ function EcosystemStaticCardBody({
 }) {
   return (
     <div className="flex h-full flex-col gap-4">
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl">
+      <div className="ecosystem-brand-photo relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl" data-ecosystem-brand={item.brand}>
         <img
           src={item.image}
           alt={item.imageAlt}
@@ -21,26 +22,33 @@ function EcosystemStaticCardBody({
           className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 to-transparent"
           aria-hidden
         />
+        {item.brand && (
+          <div className="ecosystem-brand-logo-slot absolute inset-4 z-[1]">
+            <EcosystemBrandMark brand={item.brand} />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col justify-center">
-        <p className="font-mono text-[0.65rem] tracking-[0.2em] text-primary uppercase">
+        <p className="ecosystem-brand-accent font-mono text-[0.65rem] tracking-[0.2em] text-primary uppercase">
           {item.tagline}
         </p>
         <h3 className="mt-2 text-lg font-semibold tracking-tight">
           {item.title}
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        <p className="ecosystem-brand-copy mt-2 text-sm leading-relaxed text-muted-foreground">
           {item.description}
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {item.detail}
-        </p>
-        <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
+        {item.detail ? (
+          <p className="ecosystem-brand-copy mt-2 text-sm leading-relaxed text-muted-foreground">
+            {item.detail}
+          </p>
+        ) : null}
+        <ul className="ecosystem-brand-copy mt-3 space-y-1 text-sm text-muted-foreground">
           {item.highlights.map((line) => (
             <li key={line} className="flex gap-2">
               <span
-                className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
+                className="ecosystem-brand-bullet mt-2 size-1.5 shrink-0 rounded-full bg-primary"
                 aria-hidden
               />
               {line}
@@ -49,7 +57,7 @@ function EcosystemStaticCardBody({
         </ul>
         <Link
           to={item.buttonTo}
-          className="mt-4 inline-flex w-fit rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          className="ecosystem-brand-action mt-4 inline-flex w-fit rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
           {item.buttonLabel}
         </Link>
@@ -89,7 +97,8 @@ export function EcosystemScrollStack() {
           {solutionEcosystemItems.map((item) => (
             <article
               key={item.id}
-              className="overflow-hidden rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm md:p-7"
+              data-ecosystem-brand={item.brand}
+              className="ecosystem-brand-card overflow-hidden rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm md:p-7"
             >
               <EcosystemStaticCardBody item={item} />
             </article>

@@ -183,6 +183,7 @@ export const faqs = [
 
 export type SolutionCta = {
   id: string
+  brand?: 'atlas' | 'ec-construction' | 'tu-negocio'
   title: string
   description: string
   /** Línea corta bajo el título de módulo (vista inmersiva desktop). */
@@ -201,103 +202,68 @@ export const solutionEcosystemIntro = {
   title: 'Soluciones tecnológicas para operar tu negocio',
   subtitle:
     'Desarrollamos aplicaciones de gestión conectadas entre sí: personal, inventario, administración y agendas. Cada módulo se adapta a tus reglas, no al revés.',
+  image:
+    'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
 }
 
 export const solutionEcosystemItems: SolutionCta[] = [
   {
-    id: 'workforce',
-    title: 'Gestión de trabajadores',
-    tagline: 'Personas, turnos y permisos en un solo lugar',
+    id: 'multiprestamos-atlas',
+    brand: 'atlas',
+    title: 'Multipréstamos Atlas',
+    tagline: 'Solicitudes de préstamo en línea',
     description:
-      'Centraliza equipos, turnos, permisos y seguimiento operativo en un solo panel. Ideal cuando el Excel ya no alcanza y necesitas trazabilidad por persona, área o proyecto.',
-    detail:
-      'Definimos flujos de aprobación, historial por colaborador y reportes listos para nómina o dirección. Tu equipo deja de perder tiempo en chats y hojas sueltas.',
+      'Préstamos con claridad y respaldo en El Salvador: Multipréstamos Atlas te acompaña con condiciones transparentes y un equipo que escucha.',
+    detail: '',
     highlights: [
-      'Roles, permisos y auditoría',
-      'Asistencia, turnos y solicitudes',
-      'Reportes por equipo o sede',
+      'Condiciones transparentes, sin sorpresas',
+      'Préstamos para personas y negocios',
+      'Acompañamiento cercano en cada paso',
     ],
-    buttonLabel: 'Quiero saber más',
-    buttonTo: '/contacto?solucion=personal',
+    buttonLabel: 'Visitar Multipréstamos Atlas',
+    buttonTo: 'https://prestamo911.com/',
     image:
-      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Equipo colaborando alrededor de una mesa en la oficina',
+      'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Personas revisando documentos sobre una mesa',
   },
   {
-    id: 'inventory',
-    title: 'Gestión de inventario',
-    tagline: 'Stock real, movimientos trazables, menos quiebres',
+    id: 'ec-construction',
+    brand: 'ec-construction',
+    title: 'EC Construction',
+    tagline: 'Construcción y servicios técnicos en un solo sitio',
     description:
-      'Control de existencias, entradas y salidas, alertas de stock mínimo y trazabilidad por producto o bodega. Pensado para retail, talleres, distribución o almacenes internos.',
-    detail:
-      'Cada entrada y salida queda registrada con responsable y motivo. Alertas automáticas antes del mínimo y vistas por bodega para compras y operación en piso.',
+      'De los cimientos al detalle final: EC Construction levanta casas de hasta dos niveles y coordina los oficios en obra con orden y calidad.',
+    detail: '',
     highlights: [
-      'Múltiples almacenes y categorías',
-      'Kardex y movimientos en tiempo real',
-      'Integración con ventas y compras',
+      'Construcción de casas de hasta 2 niveles',
+      'Electricidad, soldadura y plomería',
+      'Carpintería y acabados en madera',
     ],
-    buttonLabel: 'Quiero saber más',
-    buttonTo: '/contacto?solucion=inventario',
+    buttonLabel: 'Visitar EC Construction',
+    buttonTo: 'https://construction.prestamo911.com/',
     image:
-      'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Almacén con estanterías organizadas',
+      'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=80',
+    imageAlt: 'Equipo trabajando en una obra de construcción',
   },
   {
-    id: 'business',
-    title: 'Gestión de negocios',
-    tagline: 'Ventas, cobros y KPIs sin reconciliar a mano',
+    id: 'tu-propia-app',
+    brand: 'tu-negocio',
+    title: 'Tu app puede ser la próxima',
+    tagline: 'Seguimos desarrollando software a medida',
     description:
-      'Dashboard administrativo con ventas, cobros, gastos y reportes claros para decidir con datos. Unifica lo que hoy está repartido entre hojas sueltas y herramientas que no hablan entre sí.',
+      'Si tu equipo depende de hojas sueltas o tareas repetitivas, podemos convertir ese proceso en una app pensada para tu negocio.',
     detail:
-      'Consolidamos ingresos, cuentas por cobrar y gastos recurrentes en tableros que entiende dirección y contabilidad. Exportaciones y cortes por periodo listos para revisión.',
+      'Cuéntanos qué necesitas resolver. Definimos contigo las primeras funciones y construimos por etapas.',
     highlights: [
-      'Panel ejecutivo y KPIs',
-      'Facturación y cuentas por cobrar',
-      'Exportación y cumplimiento fiscal',
+      'Apps web y móviles',
+      'Integración con tus herramientas',
+      'Automatización de tareas',
     ],
-    buttonLabel: 'Quiero saber más',
-    buttonTo: '/contacto?solucion=negocios',
+    buttonLabel: 'Hablemos de tu app',
+    buttonTo: '/contacto',
     image:
-      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Análisis de negocio en pantalla',
-  },
-  {
-    id: 'scheduling',
-    title: 'Agendas inteligentes',
-    tagline: 'Citas confirmadas, menos ausencias',
-    description:
-      'Reservas, citas y calendarios compartidos con recordatorios automáticos. Reduce ausencias y libera a tu equipo de coordinar por chat o llamadas.',
-    detail:
-      'Calendarios por profesional, sala o recurso con reglas de disponibilidad. Recordatorios por correo o SMS y sincronización con tu sitio o app móvil.',
-    highlights: [
-      'Calendarios por profesional o recurso',
-      'Confirmaciones y recordatorios',
-      'Sincronización con web y móvil',
-    ],
-    buttonLabel: 'Quiero saber más',
-    buttonTo: '/contacto?solucion=agendas',
-    image:
-      'https://images.unsplash.com/photo-1506784365847-bbad939e9335?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Planificación en agenda digital',
-  },
-  {
-    id: 'integrations',
-    title: 'Integraciones y automatización',
-    tagline: 'Tus sistemas hablan entre sí solos',
-    description:
-      'Conectamos tu ecosistema con pagos, ERP, CRM, correo y mensajería. Los datos fluyen sin copiar y pegar entre sistemas.',
-    detail:
-      'APIs, webhooks y jobs programados con reintentos y logs. Cuando algo falla, sabes qué registro falló y por qué — sin cajas negras.',
-    highlights: [
-      'APIs y webhooks a medida',
-      'Sincronización programada',
-      'Alertas y flujos automáticos',
-    ],
-    buttonLabel: 'Quiero saber más',
-    buttonTo: '/contacto?solucion=integraciones',
-    image:
-      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Servidores y conexiones de datos',
+      'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Código de una aplicación en pantalla',
   },
 ]
 

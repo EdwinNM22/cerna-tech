@@ -38,7 +38,7 @@ export function TechLogo({ item }: { item: LogoItem }) {
           needsInvert && 'dark:invert',
         )}
       />
-      <figcaption className="text-center text-[11px] leading-none font-medium text-muted-foreground">
+      <figcaption className="hidden text-center text-[11px] leading-none font-medium text-muted-foreground sm:block">
         {label}
       </figcaption>
     </figure>

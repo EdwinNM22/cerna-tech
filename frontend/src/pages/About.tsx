@@ -3,11 +3,6 @@ import { PageBreadcrumbs } from '@/components/marketing/PageBreadcrumbs'
 import { ValueCards } from '@/components/marketing/ValueCards'
 import { MotionReveal } from '@/components/MotionReveal'
 import { AnimatedGradientText } from '@/components/ui/animated-gradient-text'
-import {
-  processSectionIntro,
-  processSteps,
-  softwareTopics,
-} from '@/data/siteContent'
 
 const values = [
   {
@@ -52,67 +47,12 @@ export function About() {
         </p>
       </header>
 
-      <section className="mb-16">
-        <h2 className="text-2xl font-semibold md:text-3xl">
-          Más que una agencia de páginas web
-        </h2>
-        <p className="mt-4 max-w-3xl leading-relaxed text-muted-foreground">
-          El mercado digital abarca sitios corporativos, tiendas en línea,
-          aplicaciones SaaS, portales de clientes y herramientas internas. En
-          Cerna Tech acompañamos todo el ciclo: descubrimiento, UX, desarrollo,
-          pruebas, despliegue y mejora continua, con estándares de calidad,
-          accesibilidad y rendimiento en cada entrega.
-        </p>
-      </section>
-
       <MotionReveal className="mb-16">
         <h2 className="text-2xl font-semibold">Valores</h2>
         <div className="mt-6">
           <ValueCards items={values} />
         </div>
       </MotionReveal>
-
-      <MotionReveal delay={0.05} className="mb-16">
-        <h2 className="text-2xl font-semibold">Áreas que cubrimos</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {softwareTopics.map((topic) => (
-            <li
-              key={topic.title}
-              className="rounded-2xl border border-border bg-card p-5"
-            >
-              <h3 className="font-semibold">{topic.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {topic.body}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </MotionReveal>
-
-      <section>
-        <h2 className="text-2xl font-semibold">Cómo trabajamos contigo</h2>
-        <p className="mt-3 max-w-3xl text-muted-foreground">
-          {processSectionIntro}
-        </p>
-        <div className="mt-8 space-y-4">
-          {processSteps.map((step) => (
-            <div
-              key={step.step}
-              className="flex flex-col gap-3 rounded-2xl border border-border bg-muted/25 p-5 sm:flex-row sm:gap-6 sm:p-6"
-            >
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-mono text-sm font-bold text-primary">
-                {step.step}
-              </span>
-              <div>
-                <h3 className="font-semibold">{step.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {step.text}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
     </PageContainer>
   )
 }

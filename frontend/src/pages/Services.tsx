@@ -1,15 +1,10 @@
-import { Link } from 'react-router-dom'
 import { PageBreadcrumbs } from '@/components/marketing/PageBreadcrumbs'
 import { PricingCards } from '@/components/marketing/PricingCards'
-import { ServiceFeatureCard } from '@/components/marketing/ServiceFeatureCard'
 import { MotionReveal } from '@/components/MotionReveal'
 import { CtaSplitOffset } from '@/components/cta/CtaSplitOffset'
 import { PageContainer } from '@/components/PageContainer'
-import {
-  ctaStartProject,
-  serviceTiers,
-  servicesDetailed,
-} from '@/data/siteContent'
+import { AnimatedGradientText } from '@/components/ui/animated-gradient-text'
+import { ctaStartProject, serviceTiers } from '@/data/siteContent'
 import { TechLogoLoop } from '@/components/TechLogoLoop'
 
 export function Services() {
@@ -21,7 +16,10 @@ export function Services() {
       <header className="mb-12 max-w-3xl">
         <p className="text-sm font-medium text-primary">Servicios</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight md:text-5xl">
-          Desarrollo de software, sitios web y apps
+          Desarrollo de software,{' '}
+          <AnimatedGradientText colorFrom="#0ea5e9" colorTo="#6366f1">
+            sitios web y apps
+          </AnimatedGradientText>
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Ofrecemos un catálogo completo para llevar ideas a producción: páginas
@@ -51,28 +49,6 @@ export function Services() {
           <PricingCards tiers={serviceTiers} />
         </div>
       </section>
-
-      <div className="flex flex-col gap-8">
-        {servicesDetailed.map((service) => (
-          <ServiceFeatureCard key={service.id} {...service} />
-        ))}
-      </div>
-
-      <MotionReveal className="mt-16 rounded-2xl border border-dashed border-border bg-muted/20 p-8 md:p-10">
-        <h2 className="text-2xl font-semibold">¿No encuentras lo que buscas?</h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          También apoyamos migraciones de WordPress a stacks modernos,
-          refactorización de frontends legacy, microservicios, chatbots
-          conectados a tus datos y MVPs para validar mercado antes de invertir
-          en una app nativa completa.
-        </p>
-        <Link
-          to="/contacto"
-          className="mt-6 inline-flex rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-        >
-          Describe tu proyecto
-        </Link>
-      </MotionReveal>
 
       <CtaSplitOffset
         cta={{

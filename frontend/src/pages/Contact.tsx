@@ -1,10 +1,10 @@
 import type { FormEvent } from 'react'
 import { PageContainer } from '@/components/PageContainer'
-import { FaqAccordion } from '@/components/marketing/FaqAccordion'
 import { PageBreadcrumbs } from '@/components/marketing/PageBreadcrumbs'
 import { MotionReveal } from '@/components/MotionReveal'
+import { AnimatedGradientText } from '@/components/ui/animated-gradient-text'
 import { ShimmerButton } from '@/components/ui/shimmer-button'
-import { contactEmail, contactEmailLabel, faqs } from '@/data/siteContent'
+import { contactEmail, contactEmailLabel } from '@/data/siteContent'
 
 const inputClass =
   'mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -23,7 +23,10 @@ export function Contact() {
         <div>
           <p className="text-sm font-medium text-primary">Contacto</p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight md:text-5xl">
-            Hablemos de tu sitio web o app
+            <AnimatedGradientText colorFrom="#0ea5e9" colorTo="#6366f1">
+              Hablemos
+            </AnimatedGradientText>{' '}
+            de tu sitio web o app
           </h1>
           <p className="mt-4 text-muted-foreground">
             Cuéntanos alcance, plazos y presupuesto aproximado. Respondemos con
@@ -132,15 +135,6 @@ export function Contact() {
           </form>
         </MotionReveal>
       </div>
-
-      <section className="mt-16 md:mt-20">
-        <h2 className="text-xl font-semibold md:text-2xl">
-          Preguntas frecuentes
-        </h2>
-        <div className="mt-6">
-          <FaqAccordion items={faqs} />
-        </div>
-      </section>
     </PageContainer>
   )
 }

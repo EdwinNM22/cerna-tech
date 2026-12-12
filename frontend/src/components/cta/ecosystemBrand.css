@@ -1,0 +1,160 @@
+.ecosystem-brand-logo-slot {
+  --ecosystem-logo-size: clamp(16rem, 38vw, 24rem);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: start;
+  min-height: 0;
+}
+
+.ecosystem-scene-brand {
+  /* Keep the brand between the navigation cues and the content card. */
+  padding-block: 7.25rem 1rem;
+}
+
+.ecosystem-scene-content {
+  translate: 0 var(--ecosystem-panel-offset, 0px);
+}
+
+.ecosystem-brand-mark {
+  display: block;
+  width: min(100%, var(--ecosystem-logo-size));
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1556 / 1011;
+  object-fit: contain;
+  object-position: left top;
+  translate: 0 0.5rem;
+  filter: drop-shadow(0 3px 12px rgb(0 0 0 / 0.45));
+}
+
+[data-ecosystem-brand='atlas'] .ecosystem-brand-mark {
+  translate: 0 5rem;
+}
+
+[data-ecosystem-brand='atlas'] {
+  /* Atlas landing: navy gradient and bright blue accents. */
+  --ecosystem-brand-panel: #11254a;
+  --ecosystem-brand-wash: #1b3c6f;
+  --ecosystem-brand-edge: #4a78ae;
+  --ecosystem-brand-accent: #abd8ff;
+  --ecosystem-brand-copy: #e0efff;
+  --ecosystem-brand-action: #2888ee;
+  --ecosystem-brand-hover: #38a2ff;
+  --ecosystem-brand-ink: #001235;
+}
+
+[data-ecosystem-brand='tu-negocio'] .ecosystem-brand-logo-slot {
+  --ecosystem-logo-size: clamp(18rem, 52vw, 32rem);
+}
+
+[data-ecosystem-brand='tu-negocio'] .ecosystem-brand-mark {
+  aspect-ratio: 1961 / 802;
+  max-height: none;
+  translate: 0 1.5rem;
+}
+
+[data-ecosystem-brand='tu-negocio'] {
+  --ecosystem-brand-panel: #12141a;
+  --ecosystem-brand-wash: #1a2d4a;
+  --ecosystem-brand-edge: #3b6cb8;
+  --ecosystem-brand-accent: #7ec8ff;
+  --ecosystem-brand-copy: #e8f2ff;
+  --ecosystem-brand-action: #2888ee;
+  --ecosystem-brand-hover: #5eb0ff;
+  --ecosystem-brand-ink: #061018;
+}
+
+[data-ecosystem-brand='ec-construction'] {
+  /* EC landing: charcoal, orange action and smaller corners. */
+  --ecosystem-brand-panel: #201813;
+  --ecosystem-brand-wash: #843108;
+  --ecosystem-brand-edge: #a66030;
+  --ecosystem-brand-accent: #ffb13b;
+  --ecosystem-brand-copy: #fff1e2;
+  --ecosystem-brand-action: #f97316;
+  --ecosystem-brand-hover: #ffb13b;
+  --ecosystem-brand-ink: #101112;
+}
+
+.ecosystem-brand-photo[data-ecosystem-brand]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, var(--ecosystem-brand-wash), transparent 82%);
+  opacity: 0.72;
+}
+
+[data-ecosystem-brand] .ecosystem-brand-card,
+.ecosystem-brand-card[data-ecosystem-brand] {
+  background-color: var(--ecosystem-brand-panel);
+  border-color: var(--ecosystem-brand-edge);
+  color: #fff;
+}
+
+[data-ecosystem-brand] .ecosystem-brand-accent,
+.ecosystem-brand-step[data-ecosystem-brand] {
+  color: var(--ecosystem-brand-accent);
+}
+
+.ecosystem-brand-step[data-ecosystem-brand] {
+  border-color: currentColor;
+}
+
+[data-ecosystem-brand] .ecosystem-brand-copy {
+  color: var(--ecosystem-brand-copy);
+}
+
+[data-ecosystem-brand] .ecosystem-brand-bullet {
+  background-color: var(--ecosystem-brand-accent);
+}
+
+[data-ecosystem-brand] .ecosystem-brand-action {
+  background-color: var(--ecosystem-brand-action);
+  color: var(--ecosystem-brand-ink);
+}
+
+[data-ecosystem-brand] .ecosystem-brand-action:hover {
+  background-color: var(--ecosystem-brand-hover);
+}
+
+[data-ecosystem-brand] .ecosystem-brand-action:focus-visible {
+  outline: 2px solid var(--ecosystem-brand-accent);
+  outline-offset: 3px;
+}
+
+[data-ecosystem-brand='ec-construction'] :is(.ecosystem-brand-card, .ecosystem-brand-action),
+.ecosystem-brand-card[data-ecosystem-brand='ec-construction'] {
+  border-radius: 0.375rem;
+}
+
+@media (max-width: 47.98rem) {
+  .ecosystem-brand-logo-slot {
+    place-items: center;
+  }
+
+  .ecosystem-brand-mark {
+    object-position: center top;
+  }
+}
+
+@media (min-width: 48rem) {
+  .ecosystem-scene-brand {
+    padding-top: clamp(7.25rem, 36svh, 15rem);
+  }
+}
+
+@media (max-height: 32.5rem) {
+  .ecosystem-scene-brand {
+    padding-block: min(7rem, 35svh) 0.75rem;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-ecosystem-brand] .ecosystem-brand-action {
+    border: 1px solid LinkText;
+  }
+
+  [data-ecosystem-brand] .ecosystem-brand-action:focus-visible {
+    outline-color: Highlight;
+  }
+}
