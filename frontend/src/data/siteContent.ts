@@ -220,8 +220,8 @@ export const solutionEcosystemItems: SolutionCta[] = [
     buttonLabel: 'Quiero saber más',
     buttonTo: '/contacto?solucion=personal',
     image:
-      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&q=80',
-    imageAlt: 'Equipo de trabajo en oficina',
+      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80',
+    imageAlt: 'Equipo colaborando alrededor de una mesa en la oficina',
   },
   {
     id: 'inventory',

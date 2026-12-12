@@ -1,0 +1,48 @@
+.pinned-scene[data-pin-touch] {
+  height: calc(100svh + var(--pin-travel));
+}
+
+.pinned-scene[data-pin-touch] > .pinned-scene-panel {
+  position: sticky;
+  top: 0;
+}
+
+.pinned-scene[data-pin-timeline] {
+  view-timeline-name: --pinned-scene;
+  /* Match the sticky panel even when the visible viewport grows. */
+  view-timeline-inset: 0 calc(100% - 100svh);
+}
+
+.pinned-scene[data-pin-timeline] > .pinned-scene-panel > .pinned-scene-stage {
+  animation: pin-brake auto linear, pin-release auto linear;
+  animation-timeline: --pinned-scene, --pinned-scene;
+  animation-range:
+    contain calc(0% - var(--pin-entry)) contain calc(0% + var(--pin-entry)),
+    contain calc(100% - var(--pin-exit)) contain calc(100% + var(--pin-exit));
+}
+
+/* Rise with t³ and return with the mirrored curve, matching the JS fallback.
+   At each pin edge the layer absorbs half of the document's vertical speed. */
+@keyframes pin-brake {
+  from {
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 0);
+  }
+  50% {
+    translate: 0 calc(var(--pin-entry) / 6);
+    animation-timing-function: cubic-bezier(0.333333, 1, 0.666667, 1);
+  }
+  to { translate: 0 0; }
+}
+
+@keyframes pin-release {
+  from {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, 0);
+  }
+  50% {
+    transform: translateY(calc(var(--pin-exit) / -6));
+    animation-timing-function: cubic-bezier(0.333333, 1, 0.666667, 1);
+  }
+  to { transform: translateY(0); }
+}

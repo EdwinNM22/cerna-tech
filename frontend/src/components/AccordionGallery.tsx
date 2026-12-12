@@ -1,6 +1,8 @@
 import {
   useRef,
   useEffect,
+  useEffectEvent,
+  useLayoutEffect,
   useState,
   useCallback,
   type CSSProperties,
@@ -132,7 +134,7 @@ const AccordionGallery = ({
         const rot = isActive ? 0 : i < active ? tilt : -tilt;
         const rotProp = vertical ? { rotateX: -rot } : { rotateY: rot };
 
-        tl.to(panel, { flexGrow: isActive ? grow : 1, ...rotProp, duration: dur, ease }, 0);
+        tl.to(panel, { flexGrow: isActive ? grow : 1, ...(tilt ? rotProp : {}), duration: dur, ease }, 0);
 
         if (media) {
           const drift = Math.max(-1.5, Math.min(1.5, active - i));
@@ -145,8 +147,7 @@ const AccordionGallery = ({
               yPercent: -50,
               x: vertical ? 0 : isActive ? 0 : shift,
               y: vertical ? (isActive ? 0 : shift) : 0,
-              '--ag-gray': gray,
-              '--ag-dim': isActive ? 0 : 0.35,
+              ...(grayscale ? { '--ag-gray': gray } : {}),
               duration: dur,
               ease
             },
@@ -181,7 +182,9 @@ const AccordionGallery = ({
     ]
   );
 
-  useEffect(() => {
+  const applyResizeLayout = useEffectEvent(() => applyLayout(false));
+
+  useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
 
@@ -190,18 +193,21 @@ const AccordionGallery = ({
       const total = vertical ? rect.height : rect.width;
       const usable = Math.max(total - gap * (count - 1), 120);
       const size = Math.max(140, usable * Math.min(Math.max(expandRatio, 0.2), 0.9) * 1.22);
+      if (mediaSizeRef.current === size) return false;
       mediaSizeRef.current = size;
       el.style.setProperty('--ag-media-size', `${size}px`);
-      applyLayout(!firstRunRef.current);
+      return true;
     };
 
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(() => {
+      if (measure()) applyResizeLayout();
+    });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [applyLayout, gap, count, expandRatio, vertical]);
+  }, [gap, count, expandRatio, vertical]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyLayout(!firstRunRef.current);
     firstRunRef.current = false;
   }, [applyLayout]);
@@ -226,6 +232,7 @@ const AccordionGallery = ({
   };
 
   const handleKeyDown = (i: number, e: KeyboardEvent) => {
+    if (trigger === 'none') return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
       setActive((i + 1) % count);
@@ -249,9 +256,9 @@ const AccordionGallery = ({
   return (
     <div
       ref={rootRef}
-      className={`flex ${vertical ? 'flex-col' : 'flex-row'} w-full max-w-full [perspective:1400px] max-[520px]:!flex-col max-[520px]:[perspective:none] ${immersive ? 'touch-pan-y' : ''} ${className}`}
+      className={`flex ${vertical ? 'flex-col' : 'flex-row'} w-full max-w-full ${tilt ? '[perspective:1400px]' : ''} ${className}`}
       style={{ gap: `${effectiveGap}px`, ...rootHeightStyle }}
-      role="list"
+      role="group"
       aria-label="Galería de soluciones"
     >
       {items.map((item, i) => {
@@ -263,12 +270,11 @@ const AccordionGallery = ({
             ref={(el: HTMLElement | null) => {
               panelRefs.current[i] = el;
             }}
-            className={`group relative block min-w-0 min-h-0 flex-[1_1_0] cursor-pointer overflow-hidden bg-[#0a0713] no-underline outline-none [transform-style:preserve-3d] [transform-origin:center] focus-visible:[box-shadow:0_0_0_2px_var(--ag-accent)] max-[520px]:min-h-[84px] max-[520px]:!transform-none ${immersive ? 'shadow-none max-[520px]:min-h-[18svh]' : '[box-shadow:0_10px_30px_-18px_rgba(0,0,0,0.8)] focus-visible:[box-shadow:0_0_0_2px_var(--ag-accent),0_10px_30px_-18px_rgba(0,0,0,0.8)]'}`}
+            className={`group relative block min-w-0 min-h-0 flex-[1_1_0] overflow-hidden bg-[#0a0713] no-underline outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ag-accent)] ${tilt ? '[transform-style:preserve-3d]' : ''} ${item.link || trigger !== 'none' ? 'cursor-pointer' : ''}`}
             style={
               {
                 borderRadius: `${effectiveRadius}px`,
-                '--ag-accent': accentColor,
-                willChange: 'flex-grow, transform'
+                '--ag-accent': accentColor
               } as CSSProperties
             }
             href={item.link || undefined}
@@ -278,8 +284,7 @@ const AccordionGallery = ({
               if (trigger !== 'none') setActive(i);
             }}
             onKeyDown={e => handleKeyDown(i, e)}
-            role="listitem"
-            tabIndex={0}
+            tabIndex={item.link || trigger !== 'none' ? 0 : undefined}
             aria-current={isActive ? 'true' : undefined}
             aria-label={item.label}
           >
@@ -288,16 +293,17 @@ const AccordionGallery = ({
                 ref={(el: HTMLElement | null) => {
                   mediaRefs.current[i] = el;
                 }}
-                className="absolute top-1/2 left-1/2 [filter:grayscale(var(--ag-gray,1))]"
+                className={`absolute top-1/2 left-1/2 ${grayscale ? '[filter:grayscale(var(--ag-gray,1))]' : ''}`}
                 style={{
                   width: vertical ? '100%' : 'var(--ag-media-size, 320px)',
-                  height: vertical ? 'var(--ag-media-size, 320px)' : '100%',
-                  willChange: 'transform, filter'
+                  height: vertical ? 'var(--ag-media-size, 320px)' : '100%'
                 }}
               >
                 <img
                   src={item.image}
                   alt={item.alt || item.label || ''}
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                   className="block h-full w-full select-none object-cover [-webkit-user-drag:none]"
                 />
@@ -310,7 +316,7 @@ const AccordionGallery = ({
             </span>
             {showLabels && (
               <span
-                className={`pointer-events-none absolute z-[2] flex items-center gap-3 ${immersive ? 'bottom-8 left-6 right-6 md:bottom-12 md:left-10 md:right-10' : 'bottom-5 left-5 right-5'}`}
+                className={`pointer-events-none absolute z-[2] flex items-center gap-3 ${immersive ? 'bottom-6 inset-x-4 md:bottom-12 md:inset-x-10' : 'bottom-3 inset-x-4'}`}
                 aria-hidden="true"
               >
                 <span
@@ -327,7 +333,7 @@ const AccordionGallery = ({
                   ref={(el: HTMLElement | null) => {
                     textRefs.current[i] = el;
                   }}
-                  className={`overflow-hidden text-ellipsis whitespace-nowrap font-semibold tracking-[0.01em] opacity-0 [text-shadow:0_2px_14px_rgba(0,0,0,0.55)] ${immersive ? 'text-[clamp(1.25rem,2.2vw,2.25rem)]' : 'text-[clamp(1rem,1.4vw,1.4rem)]'}`}
+                  className={`min-w-0 font-semibold opacity-0 [text-shadow:0_2px_14px_rgba(0,0,0,0.7)] ${immersive ? 'text-[clamp(1rem,2.2vw,2.25rem)]' : 'text-base sm:text-lg'}`}
                   style={{ color: textColor }}
                 >
                   {item.label}

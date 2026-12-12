@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Marquee } from '@/components/ui/marquee'
 import { contactEmail, contactEmailLabel } from '@/data/siteContent'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useImmersiveScroll } from '@/hooks/useImmersiveScroll'
 import { useScrollScene } from '@/hooks/useScrollScene'
 import { cn } from '@/lib/utils'
 
@@ -39,10 +39,8 @@ type FooterProps = {
 export function Footer({ immersive = false }: FooterProps) {
   const year = new Date().getFullYear()
   const rootRef = useRef<HTMLElement>(null)
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  useScrollScene(rootRef, { enabled: immersive && !reducedMotion })
-
-  const reveal = immersive ? '' : undefined
+  const canAnimate = useImmersiveScroll()
+  useScrollScene(rootRef, { enabled: immersive && canAnimate })
 
   return (
     <footer
@@ -61,22 +59,26 @@ export function Footer({ immersive = false }: FooterProps) {
           immersive ? 'border-y border-white/10' : 'border-b border-border',
         )}
       >
-        <Marquee className="[--duration:50s]">
-          {footerTags.map((tag) => (
-            <span key={tag} className="mx-4 text-xs text-muted-foreground">
-              {tag}
-            </span>
-          ))}
-        </Marquee>
+        {immersive ? (
+          <ul className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-5 gap-y-2 px-5 py-2 text-xs text-muted-foreground">
+            {footerTags.map((tag) => <li key={tag}>{tag}</li>)}
+          </ul>
+        ) : (
+          <Marquee className="[--duration:50s]">
+            {footerTags.map((tag) => (
+              <span key={tag} className="mx-4 text-xs text-muted-foreground">{tag}</span>
+            ))}
+          </Marquee>
+        )}
       </div>
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:gap-10 sm:py-12 lg:grid-cols-4">
-        <div data-reveal={reveal} className="col-span-2 lg:col-span-1">
+        <div className="col-span-2 lg:col-span-1">
           <p className="font-semibold text-foreground">Cerna Tech</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
             Sitios web, aplicaciones y software a medida con entregas por fases.
           </p>
         </div>
-        <div data-reveal={reveal}>
+        <div>
           <p className="text-sm font-semibold text-foreground">Servicios</p>
           <ul className="mt-3 space-y-2 text-sm">
             {footerLinks.servicios.map((link) => (
@@ -91,7 +93,7 @@ export function Footer({ immersive = false }: FooterProps) {
             ))}
           </ul>
         </div>
-        <div data-reveal={reveal}>
+        <div>
           <p className="text-sm font-semibold text-foreground">Empresa</p>
           <ul className="mt-3 space-y-2 text-sm">
             {footerLinks.empresa.map((link) => (
@@ -106,7 +108,7 @@ export function Footer({ immersive = false }: FooterProps) {
             ))}
           </ul>
         </div>
-        <div data-reveal={reveal} className="col-span-2 sm:col-span-1 lg:col-span-1">
+        <div className="col-span-2 sm:col-span-1 lg:col-span-1">
           <p className="text-sm font-semibold text-foreground">Contacto</p>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li>

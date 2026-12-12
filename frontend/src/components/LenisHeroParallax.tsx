@@ -1,7 +1,6 @@
 import { useLenis } from 'lenis/react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { shouldUseSmoothScroll } from '@/lib/shouldUseSmoothScroll'
 
 type LenisHeroParallaxProps = {
   children: ReactNode
@@ -18,33 +17,36 @@ export function LenisHeroParallax({
   strength = 0.35,
   fadeOut = false,
 }: LenisHeroParallaxProps) {
-  const [parallaxEnabled] = useState(() => shouldUseSmoothScroll())
   const layerRef = useRef<HTMLDivElement>(null)
 
-  useLenis(
+  const instance = useLenis(
     (lenis) => {
-      if (!parallaxEnabled) return
       const el = layerRef.current
       if (!el) return
-      const y = lenis.scroll * strength
-      el.style.transform = `translate3d(0, ${y}px, 0)`
+      const scroll = Math.min(window.innerHeight, Math.max(0, lenis.scroll))
+      const transform = `translate3d(0, ${scroll * strength}px, 0)`
+      if (el.style.transform !== transform) el.style.transform = transform
       if (fadeOut) {
-        const t = Math.min(1, Math.max(0, lenis.scroll / (window.innerHeight * 0.7)))
-        el.style.opacity = String(1 - t * t)
+        const t = Math.min(1, scroll / (window.innerHeight * 0.9))
+        const opacity = String(1 - t * t)
+        if (el.style.opacity !== opacity) el.style.opacity = opacity
       }
     },
-    [parallaxEnabled, strength, fadeOut],
+    [strength, fadeOut],
     0,
   )
 
-  if (!parallaxEnabled) {
-    return <div className={className}>{children}</div>
-  }
+  useEffect(() => {
+    const el = layerRef.current
+    if (instance || !el) return
+    el.style.removeProperty('transform')
+    el.style.removeProperty('opacity')
+  }, [instance])
 
   return (
     <div
       ref={layerRef}
-      className={cn('will-change-transform', className)}
+      className={cn(fadeOut && 'focus-within:opacity-100!', className)}
     >
       {children}
     </div>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { EcosystemImmersiveView } from '@/components/cta/EcosystemImmersiveView'
 import { solutionEcosystemIntro, solutionEcosystemItems } from '@/data/siteContent'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useImmersiveScroll } from '@/hooks/useImmersiveScroll'
 
 function EcosystemStaticCardBody({
   item,
@@ -75,14 +75,13 @@ export function EcosystemIntro() {
 }
 
 /**
- * Vista inmersiva (móvil + desktop). Lista estática si prefers-reduced-motion.
+ * The immersive scene adapts to the viewport; reduced motion uses normal flow.
  */
 export function EcosystemScrollStack() {
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-
-  if (reducedMotion) {
+  const immersive = useImmersiveScroll()
+  if (!immersive) {
     return (
-      <div className="py-8 md:py-12">
+      <div className="py-16 md:py-20">
         <div className="mx-auto max-w-3xl px-5 text-center">
           <EcosystemIntro />
         </div>

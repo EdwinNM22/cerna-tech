@@ -26,14 +26,12 @@ function LayoutShell() {
 export function Layout() {
   const { resolvedTheme } = useTheme()
   const reduceEffects = usePrefersReducedEffects()
+  const { pathname } = useLocation()
   const sparkColor = resolvedTheme === 'light' ? '#0a0a0a' : '#ffffff'
-
-  if (reduceEffects) {
-    return <LayoutShell />
-  }
 
   return (
     <ClickSpark
+      enabled={!reduceEffects && pathname !== '/'}
       sparkColor={sparkColor}
       sparkCount={10}
       sparkRadius={18}

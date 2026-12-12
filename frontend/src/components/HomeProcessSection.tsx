@@ -1,16 +1,13 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
+import { PinnedScene } from '@/components/PinnedScene'
 import type { CtaBlock } from '@/data/siteContent'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useImmersiveScroll } from '@/hooks/useImmersiveScroll'
 import { usePinnedScrollSteps } from '@/hooks/usePinnedScrollSteps'
-import {
-  LENIS_HERO_PARALLAX_BG,
-  LENIS_HERO_PARALLAX_FG,
-} from '@/lib/lenisHeroLayout'
 
 type ProcessStep = { step: string; title: string; text: string }
 
 /** Scroll por fase (en alturas de viewport): el recorrido total escala con el nº de fases. */
-const PROCESS_STEP_VH = 0.55
+const PROCESS_STEP_VH = 0.42
 
 /**
  * Las fases viajan en horizontal ligadas al scroll mientras la sección está
@@ -23,16 +20,16 @@ export function HomeProcessSection({
   cta: CtaBlock
   steps: ProcessStep[]
 }) {
-  const wrapperRef = useRef<HTMLElement>(null)
+  const spacerRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const bgRef = useRef<HTMLDivElement>(null)
-  const fgRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const bigNumberRef = useRef<HTMLSpanElement>(null)
   const cardRefs = useRef<(HTMLElement | null)[]>([])
 
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const immersive = useImmersiveScroll()
   const progressRef = useRef(0)
   const activeRef = useRef(-1)
   const metricsRef = useRef({ maxX: 0, viewport: 0, centers: [] as number[] })
@@ -69,13 +66,14 @@ export function HomeProcessSection({
 
   useLayoutEffect(() => {
     const track = trackRef.current
-    const panel = panelRef.current
-    if (!track || !panel || reducedMotion) return
+    const viewport = viewportRef.current
+    if (!track || !viewport || !immersive) return
+    activeRef.current = -1
 
     const measure = () => {
       metricsRef.current = {
-        maxX: Math.max(0, track.scrollWidth - panel.clientWidth),
-        viewport: panel.clientWidth,
+        maxX: Math.max(0, track.scrollWidth - viewport.clientWidth),
+        viewport: viewport.clientWidth,
         centers: cardRefs.current.map((el) =>
           el ? el.offsetLeft + el.offsetWidth / 2 : 0,
         ),
@@ -85,36 +83,50 @@ export function HomeProcessSection({
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(track)
-    ro.observe(panel)
+    ro.observe(viewport)
     return () => ro.disconnect()
-  }, [apply, reducedMotion])
+  }, [apply, immersive])
 
-  usePinnedScrollSteps(wrapperRef, panelRef, {
-    enabled: !reducedMotion,
-    steps: steps.length,
-    stepVh: PROCESS_STEP_VH,
+  usePinnedScrollSteps(spacerRef, panelRef, stageRef, {
+    enabled: immersive && steps.length > 1,
+    steps: 1,
+    stepVh: steps.length * PROCESS_STEP_VH,
     onProgress: apply,
-    exitLayers: [
-      { ref: bgRef, strength: LENIS_HERO_PARALLAX_BG },
-      { ref: fgRef, strength: LENIS_HERO_PARALLAX_FG },
-    ],
   })
 
   const cardBase =
-    'w-[min(78vw,25rem)] shrink-0 rounded-2xl border border-white/10 bg-black/40 p-6 backdrop-blur-md transition-[opacity,transform,border-color] duration-500 md:p-7 data-[active=false]:scale-[0.96] data-[active=false]:opacity-45 data-[active=true]:border-sky-400/40'
+    'rounded-2xl border border-white/10 bg-black/70 p-4 md:p-7 [@media(max-height:520px)]:p-4'
+
+  if (!immersive || steps.length <= 1) {
+    return (
+      <section data-header-dark className="dark bg-black px-5 py-16 text-white sm:px-8 md:py-24">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-semibold tracking-tight text-balance md:text-5xl">{cta.title}</h2>
+          <p className="mt-4 max-w-2xl text-white/80">{cta.description}</p>
+          <ol className="mt-8 grid gap-3 sm:grid-cols-2 md:gap-4">
+            {steps.map((item) => (
+              <li key={item.step} className={cardBase}>
+                <p className="font-mono text-xs tracking-[0.2em] text-sky-300">{item.step}</p>
+                <h3 className="mt-2 text-xl font-semibold text-white">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/75">{item.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
 
   return (
-    <section ref={wrapperRef} data-header-dark className="dark relative bg-black text-white">
-      <div
-        ref={panelRef}
-        className="relative h-svh w-full overflow-hidden bg-black"
-      >
-        <div ref={bgRef} className="absolute inset-0 will-change-transform">
+    <section data-header-dark className="dark relative bg-black text-white">
+      <PinnedScene spacerRef={spacerRef} panelRef={panelRef} stageRef={stageRef} background="bg-black">
+        <div className="absolute inset-0">
           <img
             src={cta.image}
             alt={cta.imageAlt}
             className="absolute inset-0 size-full scale-110 object-cover opacity-35"
             loading="lazy"
+            decoding="async"
           />
           <div
             className="absolute inset-0 bg-linear-to-b from-black via-black/70 to-black"
@@ -130,35 +142,23 @@ export function HomeProcessSection({
         </div>
 
         <div
-          ref={fgRef}
-          className="absolute inset-0 z-10 flex flex-col will-change-transform"
+          className="absolute inset-0 z-10 flex flex-col [@media(max-height:520px)_and_(orientation:landscape)]:grid [@media(max-height:520px)_and_(orientation:landscape)]:grid-cols-[minmax(10rem,30%)_minmax(0,1fr)] [@media(max-height:520px)_and_(orientation:landscape)]:grid-rows-[minmax(0,1fr)_auto] [@media(max-height:520px)_and_(orientation:landscape)]:pt-[4.5rem]"
         >
-          <div className="shrink-0 px-5 pt-24 text-center md:px-10 md:pt-32 md:text-left">
+          <div className="shrink-0 px-5 pt-[4.75rem] md:px-10 md:pt-24 [@media(max-height:520px)]:pt-[4.5rem] [@media(max-height:520px)_and_(orientation:landscape)]:self-center [@media(max-height:520px)_and_(orientation:landscape)]:px-4 [@media(max-height:520px)_and_(orientation:landscape)]:pt-0">
             <p className="font-mono text-[0.65rem] tracking-[0.28em] text-sky-400 uppercase md:text-xs">
               Proceso
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white md:text-5xl lg:text-6xl">
+            <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-tight text-balance text-white md:mt-3 md:text-5xl lg:text-6xl [@media(max-height:520px)]:text-2xl">
               {cta.title}
             </h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80 md:mt-4 md:text-base [@media(max-height:520px)]:mt-2 [@media(max-height:520px)]:text-sm">{cta.description}</p>
           </div>
 
-          <div
-            className={
-              reducedMotion
-                ? 'flex min-h-0 flex-1 items-center overflow-x-auto'
-                : 'flex min-h-0 flex-1 items-center overflow-hidden'
-            }
-          >
+          <div ref={viewportRef} className="@container flex min-h-0 min-w-0 flex-1 items-center overflow-clip">
             <div
               ref={trackRef}
-              className="flex w-max items-stretch gap-4 px-[6vw] will-change-transform md:gap-6"
+              className="flex w-max items-stretch gap-4 px-[calc(50cqw-min(41cqw,12.5rem))] md:gap-6"
             >
-              <div className="flex w-[min(78vw,26rem)] shrink-0 items-center">
-                <p className="text-base text-white/80 md:text-lg md:leading-relaxed">
-                  {cta.description}
-                </p>
-              </div>
-
               {steps.map((item, i) => (
                 <article
                   key={item.step}
@@ -166,36 +166,31 @@ export function HomeProcessSection({
                     cardRefs.current[i] = el
                   }}
                   data-active={i === 0}
-                  className={cardBase}
+                  className={`${cardBase} w-[min(82cqw,25rem)] shrink-0 transition-[opacity,transform,border-color] duration-200 data-[active=false]:scale-[0.98] data-[active=false]:opacity-60 data-[active=true]:border-sky-400/40`}
                 >
                   <p className="font-mono text-xs tracking-[0.2em] text-sky-300">
                     {item.step}
                   </p>
-                  <h3 className="mt-3 text-xl font-semibold tracking-tight text-white md:text-2xl">
+                  <h3 className="mt-2 text-lg font-semibold leading-tight tracking-tight text-white md:mt-3 md:text-2xl [@media(max-height:520px)]:text-lg">
                     {item.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-white/75 md:text-base">
+                  <p className="mt-2 text-sm leading-relaxed text-white/80 md:mt-3 md:text-base [@media(max-height:520px)]:text-sm">
                     {item.text}
                   </p>
                 </article>
               ))}
 
-              {/* Permite que la última fase llegue al centro y se encienda. */}
-              <div
-                aria-hidden
-                className="w-[max(0px,calc(50vw-min(39vw,12.5rem)-6vw))] shrink-0"
-              />
             </div>
           </div>
 
-          <div className="mx-5 mb-8 h-px shrink-0 bg-white/15 md:mx-10">
+          <div className="col-span-2 mx-5 mb-[max(1.25rem,env(safe-area-inset-bottom))] h-px shrink-0 bg-white/15 md:mx-10 md:mb-8 [@media(max-height:520px)]:mb-4">
             <div
               ref={barRef}
-              className="h-full origin-left scale-x-0 bg-sky-400 will-change-transform"
+              className="h-full origin-left scale-x-0 bg-sky-400"
             />
           </div>
         </div>
-      </div>
+      </PinnedScene>
     </section>
   )
 }

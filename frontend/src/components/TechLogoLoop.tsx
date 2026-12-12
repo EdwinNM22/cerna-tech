@@ -18,7 +18,7 @@ function getLabel(item: LogoItem): string {
   return ''
 }
 
-function renderLogoItem(item: LogoItem) {
+export function TechLogo({ item }: { item: LogoItem }) {
   if (!('src' in item)) return null
 
   const label = getLabel(item)
@@ -28,7 +28,7 @@ function renderLogoItem(item: LogoItem) {
     <figure className="flex flex-col items-center gap-1.5">
       <img
         src={item.src}
-        alt={label}
+        alt=""
         title={item.title}
         loading="lazy"
         decoding="async"
@@ -63,7 +63,7 @@ export function TechLogoLoop({
       fadeOut
       fadeOutColor={fadeOutColor}
       scaleOnHover
-      renderItem={(item) => renderLogoItem(item)}
+      renderItem={(item) => <TechLogo item={item} />}
       ariaLabel="Tecnologías de desarrollo web"
       className={className}
     />

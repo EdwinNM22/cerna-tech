@@ -1,13 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { ensureScrollTrigger, gsap, ScrollTrigger } from '@/lib/gsapScroll'
-import { shouldUseSmoothScroll } from '@/lib/shouldUseSmoothScroll'
-
-export type ExitParallaxLayer = {
-  /** Capa interior (nunca el panel anclado: ScrollTrigger usa su transform). */
-  ref: RefObject<HTMLElement | null>
-  /** Misma escala que el hero: fondo 0.22, contenido 0.45. */
-  strength: number
-}
+import { getPinnedScrollMotion, getPinShoulders } from '@/lib/pinnedScrollMotion'
 
 type UsePinnedScrollStepsOptions = {
   enabled?: boolean
@@ -15,11 +9,8 @@ type UsePinnedScrollStepsOptions = {
   steps: number
   /** Scroll que consume cada paso, en alturas de viewport. */
   stepVh?: number
-  /** Parallax de salida (idéntico al del hero cuando se va). Solo con Lenis. */
-  exitLayers?: ExitParallaxLayer[]
   /**
-   * Progreso continuo 0→1 del pin, sin pasar por React (escribe estilos directo).
-   * Se llama en cada frame de scroll y al medir/refrescar.
+   * Progreso visual continuo 0→1, sin pasar por React (escribe estilos directo).
    */
   onProgress?: (progress: number) => void
 }
@@ -30,92 +21,127 @@ type UsePinnedScrollStepsOptions = {
  * - No se detiene Lenis, no se intercepta la rueda y no se hace scrollTo:
  *   el usuario siempre scrollea con la misma inercia que en el resto de la página.
  * - El paso activo es función del progreso del scroll → totalmente reversible.
- * - Al terminar el último paso el pin se suelta y la siguiente sección sube
- *   por scroll natural, igual que Hero → Portafolio. Sin tramos muertos: la
- *   distancia del pin es exactamente `steps * stepVh` viewports.
+ * - Solo se transforma la capa visual. En táctil el navegador mantiene
+ *   el panel fijo con sticky, sin esperar al próximo evento de scroll.
  */
 export function usePinnedScrollSteps(
-  wrapperRef: RefObject<HTMLElement | null>,
+  spacerRef: RefObject<HTMLElement | null>,
   panelRef: RefObject<HTMLElement | null>,
+  stageRef: RefObject<HTMLElement | null>,
   {
     enabled = true,
     steps,
     stepVh = 0.7,
-    exitLayers = [],
     onProgress,
   }: UsePinnedScrollStepsOptions,
 ) {
   const [step, setStep] = useState(0)
-  const layersRef = useRef<ExitParallaxLayer[]>([])
+  const touch = useMediaQuery('(pointer: coarse)')
   const progressRef = useRef<UsePinnedScrollStepsOptions['onProgress']>(undefined)
 
   useLayoutEffect(() => {
-    layersRef.current = exitLayers
     progressRef.current = onProgress
   })
 
   useLayoutEffect(() => {
-    const wrapper = wrapperRef.current
+    const spacer = spacerRef.current
     const panel = panelRef.current
-    if (!enabled || steps < 1 || !wrapper || !panel) return
+    const stage = stageRef.current
+    if (!enabled || steps < 1 || !spacer || !panel || !stage) return
 
     ensureScrollTrigger()
-    const withParallax = shouldUseSmoothScroll()
-    const lastStep = steps - 1
-    const toStep = (progress: number) =>
-      Math.min(lastStep, Math.max(0, Math.floor(progress * steps)))
-
-    const applyExit = (progress: number) => {
-      const vh = window.innerHeight
-      for (const { ref, strength } of layersRef.current) {
-        const el = ref.current
-        if (!el) continue
-        el.style.transform =
-          progress <= 0 ? '' : `translate3d(0, ${progress * vh * strength}px, 0)`
-      }
+    const scrollTimeline = touch && CSS.supports(
+      '(animation-timeline: --pinned-scene) and (animation-range: contain calc(0% - 1px) contain 100%) and (view-timeline-inset: 0 calc(100% - 100svh))',
+    )
+    if (touch) {
+      spacer.style.setProperty('--pin-travel', `${steps * stepVh * 100}svh`)
+      spacer.dataset.pinTouch = ''
     }
 
+    let activeStep = -1
+    let lastOffset = 0
+    let lastProgress = -1
+    // Measure against the panel's stable svh, not the changing browser chrome.
+    let panelHeight = panel.offsetHeight
+
     const ctx = gsap.context(() => {
-      const pin = ScrollTrigger.create({
-        trigger: wrapper,
+      const pin = touch ? null : ScrollTrigger.create({
+        trigger: spacer,
         start: 'top top',
-        end: () => `+=${Math.round(steps * stepVh * window.innerHeight)}`,
+        end: () => {
+          panelHeight = panel.offsetHeight
+          return `+=${Math.round(steps * stepVh * panelHeight)}`
+        },
         pin: panel,
+        // Keep the DOM tree owned by React intact when switching views.
+        pinSpacer: spacer,
         pinSpacing: true,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          setStep(toStep(self.progress))
-          progressRef.current?.(self.progress)
-        },
-        onRefresh: (self) => progressRef.current?.(self.progress),
-        onLeave: () => {
-          setStep(lastStep)
-          progressRef.current?.(1)
-        },
-        onLeaveBack: () => {
-          setStep(0)
-          progressRef.current?.(0)
-        },
+        // A responsive scene can mount above existing pins. Refresh in page
+        // order so its spacer is included in the later scenes' measurements.
+        refreshPriority: 0,
       })
 
-      if (withParallax) {
-        // Tramo de salida: el panel se va durante 1 viewport, como el hero.
-        ScrollTrigger.create({
-          start: () => pin.end,
-          end: () => pin.end + window.innerHeight,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => applyExit(self.progress),
-          onLeave: () => applyExit(1),
-          onLeaveBack: () => applyExit(0),
-        })
+      let start = 0
+      let distance = 0
+      let shoulders = getPinShoulders(panelHeight, distance, touch)
+      const render = (scroll: number, refreshed = false) => {
+        const { offset, progress } = getPinnedScrollMotion(
+          scroll - start, distance, shoulders, touch,
+        )
+        if (!scrollTimeline && offset !== lastOffset) {
+          lastOffset = offset
+          stage.style.transform = offset ? `translate3d(0, ${offset}px, 0)` : ''
+        }
+        if (!refreshed && progress === lastProgress) return
+        lastProgress = progress
+        const nextStep = Math.min(steps - 1, Math.floor(progress * steps))
+        if (nextStep !== activeStep) {
+          activeStep = nextStep
+          setStep(nextStep)
+        }
+        progressRef.current?.(progress)
       }
-    }, wrapper)
+
+      ScrollTrigger.create({
+        // Use the measured pin coordinates, including spacer offsets from
+        // previous scenes. This trigger only observes; it does not add space.
+        refreshPriority: -1,
+        start: () => {
+          if (pin) {
+            start = pin.start
+            distance = pin.end - pin.start
+          } else {
+            const bounds = spacer.getBoundingClientRect()
+            start = bounds.top + window.scrollY
+            panelHeight = panel.offsetHeight
+            distance = bounds.height - panel.getBoundingClientRect().height
+          }
+          shoulders = getPinShoulders(panelHeight, distance, touch)
+          if (scrollTimeline) {
+            spacer.style.setProperty('--pin-entry', `${shoulders.entry}px`)
+            spacer.style.setProperty('--pin-exit', `${shoulders.exit}px`)
+            spacer.dataset.pinTimeline = ''
+          }
+          return start - shoulders.entry
+        },
+        end: () => start + distance + shoulders.exit,
+        onUpdate: (self) => render(self.scroll()),
+        onRefresh: (self) => render(self.scroll(), true),
+      })
+    }, spacer)
 
     return () => {
       ctx.revert()
-      applyExit(0)
+      stage.style.removeProperty('transform')
+      if (touch) {
+        delete spacer.dataset.pinTouch
+        delete spacer.dataset.pinTimeline
+        spacer.style.removeProperty('--pin-travel')
+        spacer.style.removeProperty('--pin-entry')
+        spacer.style.removeProperty('--pin-exit')
+      }
     }
-  }, [enabled, steps, stepVh, wrapperRef, panelRef])
+  }, [enabled, steps, stepVh, touch, spacerRef, panelRef, stageRef])
 
   return { step }
 }

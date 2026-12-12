@@ -1,9 +1,7 @@
 import { Menu, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { Button } from '@/components/ui/button'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useLenis } from 'lenis/react'
 import { useHeaderState } from '@/hooks/useHeaderState'
 import { cn } from '@/lib/utils'
@@ -12,6 +10,7 @@ const navItems: { to: string; label: string; end?: boolean }[] = [
   { to: '/', label: 'Inicio', end: true },
   { to: '/servicios', label: 'Servicios' },
   { to: '/sobre-nosotros', label: 'Sobre nosotros' },
+  { to: '/contacto', label: 'Contacto' },
 ]
 
 export function Header() {
@@ -40,7 +39,7 @@ export function Header() {
       <header className="pointer-events-none fixed top-0 right-0 left-0 z-50 w-full px-3 pt-2 sm:px-6 sm:pt-4">
         <div
           className={cn(
-            'pointer-events-auto mx-auto flex h-14 max-w-6xl items-center gap-4 rounded-2xl border px-3 shadow-lg backdrop-blur-xl transition-[transform,opacity,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-within:translate-y-0 focus-within:opacity-100 sm:px-4',
+            'pointer-events-auto mx-auto flex h-14 max-w-6xl items-center gap-4 rounded-2xl border px-3 shadow-lg backdrop-blur-md transition-[transform,opacity,background-color,border-color] duration-250 ease-out focus-within:translate-y-0 focus-within:opacity-100 motion-reduce:transition-none sm:px-4',
             hidden && !mobileOpen && '-translate-y-[calc(100%+1rem)] opacity-0',
             onHero
               ? 'border-white/15 bg-slate-950/50 shadow-slate-950/40'
@@ -119,22 +118,6 @@ export function Header() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle onHero={onHero} className="hidden sm:inline-flex" />
-
-            <Button
-              nativeButton={false}
-              render={<Link to="/contacto" />}
-              size="sm"
-              className={cn(
-                'hidden rounded-xl md:inline-flex',
-                onHero && 'bg-white text-slate-900 hover:bg-white/90',
-              )}
-            >
-              Contacto
-            </Button>
-
-            <ThemeToggle onHero={onHero} className="sm:hidden" />
-
             <button
               type="button"
               className={cn(
@@ -176,49 +159,38 @@ export function Header() {
               aria-label="Menú móvil"
             >
               <ul className="flex flex-col gap-1">
-                {[...navItems, { to: '/contacto', label: 'Contacto' }].map(
-                  ({ to, label, end }, i) => (
-                    <motion.li
-                      key={to}
-                      initial={{ opacity: 0, x: -14 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        delay: 0.06 + i * 0.05,
-                        duration: 0.35,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
+                {navItems.map(({ to, label, end }, i) => (
+                  <motion.li
+                    key={to}
+                    initial={{ opacity: 0, x: -14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      delay: 0.06 + i * 0.05,
+                      duration: 0.35,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <NavLink
+                      to={to}
+                      end={end}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex items-baseline gap-3 rounded-xl px-4 py-3 text-lg font-medium transition-colors',
+                          isActive
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-foreground hover:bg-muted',
+                        )
+                      }
+                      onClick={() => setMobileOpen(false)}
                     >
-                      <NavLink
-                        to={to}
-                        end={end}
-                        className={({ isActive }) =>
-                          cn(
-                            'flex items-baseline gap-3 rounded-xl px-4 py-3 text-lg font-medium transition-colors',
-                            isActive
-                              ? 'bg-primary/10 text-primary'
-                              : 'text-foreground hover:bg-muted',
-                          )
-                        }
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
-                        {label}
-                      </NavLink>
-                    </motion.li>
-                  ),
-                )}
+                      <span className="font-mono text-xs text-muted-foreground">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      {label}
+                    </NavLink>
+                  </motion.li>
+                ))}
               </ul>
-              <div className="mt-3 border-t border-border pt-3">
-                <Button
-                  nativeButton={false}
-                  render={<Link to="/contacto" onClick={() => setMobileOpen(false)} />}
-                  className="w-full rounded-xl"
-                >
-                  Solicitar cotización
-                </Button>
-              </div>
             </motion.nav>
           </motion.div>
         )}

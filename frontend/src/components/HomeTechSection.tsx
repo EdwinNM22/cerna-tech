@@ -1,7 +1,7 @@
 import { useRef } from 'react'
-import { TechLogoLoop } from '@/components/TechLogoLoop'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { usePrefersReducedEffects } from '@/hooks/usePrefersReducedEffects'
+import { TechLogo } from '@/components/TechLogoLoop'
+import { devWebLogos } from '@/data/devWebLogos'
+import { useImmersiveScroll } from '@/hooks/useImmersiveScroll'
 import { useScrollScene } from '@/hooks/useScrollScene'
 import { LENIS_HERO_PARALLAX_BG } from '@/lib/lenisHeroLayout'
 
@@ -11,10 +11,10 @@ import { LENIS_HERO_PARALLAX_BG } from '@/lib/lenisHeroLayout'
  */
 export function HomeTechSection() {
   const rootRef = useRef<HTMLElement>(null)
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const reduceEffects = usePrefersReducedEffects()
+  const immersive = useImmersiveScroll()
 
-  useScrollScene(rootRef, { enabled: !reducedMotion })
+  useScrollScene(rootRef, { enabled: immersive })
+  const split = Math.ceil(devWebLogos.length / 2)
 
   return (
     <section
@@ -33,13 +33,13 @@ export function HomeTechSection() {
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 md:px-8">
-        <p
+        <h2
           id="home-tech-heading"
           data-reveal
-          className="text-center font-mono text-[0.65rem] tracking-[0.28em] text-sky-400 uppercase md:text-xs"
+          className="text-center text-2xl font-semibold tracking-tight text-balance text-white md:text-3xl"
         >
           Tecnologías de desarrollo web
-        </p>
+        </h2>
         <p
           data-reveal
           className="mx-auto mt-5 max-w-xl text-center text-base text-white/75 md:text-lg"
@@ -49,24 +49,18 @@ export function HomeTechSection() {
         </p>
       </div>
 
-      <div className="relative z-10 mt-14 space-y-8 md:mt-20 md:space-y-10">
-        <div className="-mx-[7vw]" data-parallax-x="5">
-          <TechLogoLoop
-            className="w-full"
-            logoHeight={reduceEffects ? 32 : 46}
-            speed={reduceEffects ? 30 : 70}
-            fadeOutColor="#000000"
-          />
-        </div>
-        <div className="-mx-[7vw]" data-parallax-x="-5">
-          <TechLogoLoop
-            className="w-full"
-            logoHeight={reduceEffects ? 32 : 46}
-            speed={reduceEffects ? 30 : 70}
-            direction="right"
-            fadeOutColor="#000000"
-          />
-        </div>
+      <div className="relative z-10 mx-auto mt-12 w-full max-w-6xl space-y-6 px-5 [--logoloop-logoHeight:32px] sm:px-8 md:space-y-8 md:[--logoloop-logoHeight:42px]">
+        {[devWebLogos.slice(0, split), devWebLogos.slice(split)].map((row, i) => (
+          <ul
+            key={i}
+            className="flex flex-wrap justify-center gap-x-6 gap-y-5 md:gap-x-8"
+            data-parallax-x={i === 0 ? 2 : -2}
+          >
+            {row.map((logo, index) => (
+              <li key={index} className="min-w-16"><TechLogo item={logo} /></li>
+            ))}
+          </ul>
+        ))}
       </div>
     </section>
   )

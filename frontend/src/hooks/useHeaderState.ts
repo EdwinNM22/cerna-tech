@@ -21,30 +21,40 @@ export function useHeaderState(routeKey: string) {
   useEffect(() => {
     let lastY = window.scrollY
     let frame = 0
+    let lastHidden: boolean | undefined
+    let lastDark: boolean | undefined
 
     const measure = () => {
       frame = 0
       const y = window.scrollY
       const delta = y - lastY
 
+      let nextHidden = lastHidden ?? false
       if (y <= HIDE_AFTER) {
-        setHidden(false)
+        nextHidden = false
         lastY = y
       } else if (delta > DIRECTION_DEADBAND) {
-        setHidden(true)
+        nextHidden = true
         lastY = y
       } else if (delta < -DIRECTION_DEADBAND) {
-        setHidden(false)
+        nextHidden = false
         lastY = y
       }
 
-      let dark = false
-      document.querySelectorAll('[data-header-dark]').forEach((el) => {
-        if (dark) return
-        const r = el.getBoundingClientRect()
-        if (r.top <= PROBE_Y && r.bottom > PROBE_Y) dark = true
-      })
-      setOverDark(dark)
+      if (nextHidden !== lastHidden) {
+        lastHidden = nextHidden
+        setHidden(nextHidden)
+      }
+
+      // Only sample the part actually behind the header; a pinned scene's
+      // wrapper can stretch for several screens.
+      const underneath = document.elementsFromPoint(window.innerWidth / 2, PROBE_Y)
+      const surface = underneath.find((el) => el.closest('main > section, footer'))
+      const dark = Boolean(surface?.closest('[data-header-dark]'))
+      if (dark !== lastDark) {
+        lastDark = dark
+        setOverDark(dark)
+      }
     }
 
     const onScroll = () => {

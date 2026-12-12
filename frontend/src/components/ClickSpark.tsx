@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useCallback } from 'react'
 import { cn } from '@/lib/utils'
 
 interface ClickSparkProps {
+  enabled?: boolean
   sparkColor?: string
   sparkSize?: number
   sparkRadius?: number
@@ -21,6 +22,7 @@ interface Spark {
 }
 
 const ClickSpark: React.FC<ClickSparkProps> = ({
+  enabled = true,
   sparkColor = '#fff',
   sparkSize = 10,
   sparkRadius = 15,
@@ -66,7 +68,7 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
       ro.disconnect();
       clearTimeout(resizeTimeout);
     };
-  }, []);
+  }, [enabled]);
 
   const easeFunc = useCallback(
     (t: number) => {
@@ -92,8 +94,9 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
         cancelAnimationFrame(animationIdRef.current);
         animationIdRef.current = null;
       }
+      sparksRef.current = [];
     };
-  }, []);
+  }, [enabled]);
 
   const startDrawLoop = useCallback(() => {
     if (animationIdRef.current !== null) return;
@@ -170,12 +173,13 @@ const ClickSpark: React.FC<ClickSparkProps> = ({
   return (
     <div
       className={cn('relative min-h-svh w-full', className)}
-      onClick={handleClick}
+      onClick={enabled ? handleClick : undefined}
     >
-      <canvas
+      {enabled && <canvas
         ref={canvasRef}
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[9999]"
-      />
+      />}
       {children}
     </div>
   )

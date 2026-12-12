@@ -1,11 +1,10 @@
 import { useLayoutEffect, type RefObject } from 'react'
 import { ensureScrollTrigger, gsap } from '@/lib/gsapScroll'
-import { shouldUseSmoothScroll } from '@/lib/shouldUseSmoothScroll'
 
 /**
  * Escena reactiva al scroll para secciones que NO se anclan.
  * Todo va ligado al scroll (scrub): se revierte al subir, nunca depende de tiempo,
- * y usa el mismo reloj (Lenis + gsap.ticker) que las islas ancladas.
+ * con el mismo progreso de ScrollTrigger que las islas ancladas.
  *
  * Marcadores (atributos data-*) dentro de la sección:
  *  - data-parallax="0.22"      capa vertical; misma escala que el hero (negativo = sentido contrario).
@@ -22,7 +21,6 @@ export function useScrollScene(
     if (!root || !enabled) return
 
     ensureScrollTrigger()
-    const parallax = shouldUseSmoothScroll()
 
     const ctx = gsap.context(() => {
       const across = {
@@ -33,33 +31,31 @@ export function useScrollScene(
         invalidateOnRefresh: true,
       }
 
-      if (parallax) {
-        root.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
-          const strength = parseFloat(el.dataset.parallax ?? '0.22')
-          gsap.fromTo(
-            el,
-            { y: () => -strength * window.innerHeight * 0.5 },
-            {
-              y: () => strength * window.innerHeight * 0.5,
-              ease: 'none',
-              scrollTrigger: across,
-            },
-          )
-        })
+      root.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+        const strength = parseFloat(el.dataset.parallax ?? '0.22')
+        gsap.fromTo(
+          el,
+          { y: () => -strength * window.innerHeight * 0.5 },
+          {
+            y: () => strength * window.innerHeight * 0.5,
+            ease: 'none',
+            scrollTrigger: across,
+          },
+        )
+      })
 
-        root.querySelectorAll<HTMLElement>('[data-parallax-x]').forEach((el) => {
-          const vw = parseFloat(el.dataset.parallaxX ?? '6')
-          gsap.fromTo(
-            el,
-            { xPercent: 0, x: () => -vw * (window.innerWidth / 100) },
-            {
-              x: () => vw * (window.innerWidth / 100),
-              ease: 'none',
-              scrollTrigger: across,
-            },
-          )
-        })
-      }
+      root.querySelectorAll<HTMLElement>('[data-parallax-x]').forEach((el) => {
+        const vw = parseFloat(el.dataset.parallaxX ?? '6')
+        gsap.fromTo(
+          el,
+          { xPercent: 0, x: () => -vw * (window.innerWidth / 100) },
+          {
+            x: () => vw * (window.innerWidth / 100),
+            ease: 'none',
+            scrollTrigger: across,
+          },
+        )
+      })
 
       root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
         gsap.fromTo(

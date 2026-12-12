@@ -2,13 +2,11 @@ import { HomeBuildSection } from '@/components/HomeBuildSection'
 import { HomeHero } from '@/components/HomeHero'
 import { HomePortfolioSection } from '@/components/HomePortfolioSection'
 import { HomeProcessSection } from '@/components/HomeProcessSection'
-import { HomeStartProjectSection } from '@/components/HomeStartProjectSection'
 import { HomeTechSection } from '@/components/HomeTechSection'
 import { SolutionEcosystemSection } from '@/components/cta/SolutionEcosystemSection'
 import {
   ctaBuildTogether,
   ctaHowWeWork,
-  ctaStartProject,
   processSteps,
 } from '@/data/siteContent'
 
@@ -24,8 +22,6 @@ export function Home() {
       <SolutionEcosystemSection />
 
       <HomeTechSection />
-
-      <HomeStartProjectSection cta={ctaStartProject} />
 
       <HomeProcessSection cta={ctaHowWeWork} steps={processSteps} />
 

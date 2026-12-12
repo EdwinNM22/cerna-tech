@@ -1,18 +1,18 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import type { CtaBlock } from '@/data/siteContent'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useImmersiveScroll } from '@/hooks/useImmersiveScroll'
 import { useScrollScene } from '@/hooks/useScrollScene'
+import { cn } from '@/lib/utils'
 
 /**
- * Texto que entra con el scroll e imágenes que se abren (clip-path) y se
- * desplazan en sentidos opuestos: profundidad sin salir del espacio negro.
+ * The images drift in opposite directions while the CTA remains reachable.
  */
 export function HomeBuildSection({ cta }: { cta: CtaBlock }) {
   const rootRef = useRef<HTMLElement>(null)
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  useScrollScene(rootRef, { enabled: !reducedMotion })
+  const immersive = useImmersiveScroll()
+  useScrollScene(rootRef, { enabled: immersive })
 
   const secondary = cta.imageSecondary ?? cta.image
 
@@ -37,23 +37,20 @@ export function HomeBuildSection({ cta }: { cta: CtaBlock }) {
             >
               {cta.description}
             </p>
-            <div data-reveal className="mt-8 md:mt-10">
-              <Button
-                nativeButton={false}
-                render={<Link to={cta.buttonTo} />}
-                size="lg"
-                className="h-11 rounded-xl px-10"
+            <div className="mt-8 md:mt-10">
+              <Link
+                to={cta.buttonTo}
+                className={cn(buttonVariants({ size: 'lg' }), 'h-11 rounded-xl px-10')}
               >
                 {cta.buttonLabel}
-              </Button>
+              </Link>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-7">
-          <div data-parallax="0.14" className="will-change-transform">
+          <div data-parallax="0.08">
             <div
-              data-reveal-clip
               className="aspect-[3/4] overflow-hidden rounded-[28px]"
             >
               <img
@@ -61,15 +58,15 @@ export function HomeBuildSection({ cta }: { cta: CtaBlock }) {
                 alt={cta.imageAlt}
                 className="size-full object-cover"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           </div>
           <div
-            data-parallax="-0.14"
-            className="mt-10 will-change-transform sm:mt-16 lg:mt-24"
+            data-parallax="-0.08"
+            className="mt-10 sm:mt-16 lg:mt-24"
           >
             <div
-              data-reveal-clip
               className="aspect-[3/4] overflow-hidden rounded-[28px]"
             >
               <img
@@ -77,6 +74,7 @@ export function HomeBuildSection({ cta }: { cta: CtaBlock }) {
                 alt={cta.imageSecondaryAlt ?? ''}
                 className="size-full object-cover"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           </div>

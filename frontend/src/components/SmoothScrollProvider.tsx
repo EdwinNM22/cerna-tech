@@ -1,8 +1,9 @@
 import { ReactLenis, useLenis } from 'lenis/react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { createLenisOptions } from '@/lib/lenisOptions'
 import { ensureScrollTrigger, gsap, ScrollTrigger } from '@/lib/gsapScroll'
-import { shouldUseSmoothScroll } from '@/lib/shouldUseSmoothScroll'
+import { NATIVE_SCROLL_QUERY, shouldUseSmoothScroll } from '@/lib/shouldUseSmoothScroll'
 
 /**
  * Integración oficial Lenis ↔ GSAP:
@@ -76,7 +77,8 @@ type SmoothScrollProviderProps = {
 }
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
-  const [enabled] = useState(shouldUseSmoothScroll)
+  const nativeScroll = useMediaQuery(NATIVE_SCROLL_QUERY)
+  const enabled = !nativeScroll && shouldUseSmoothScroll()
   const [options] = useState(createLenisOptions)
 
   useEffect(() => {
@@ -86,15 +88,16 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     }
   }, [enabled])
 
-  if (!enabled) {
-    return <>{children}</>
-  }
-
   return (
-    <ReactLenis root options={options}>
-      <LenisGsapSync />
-      <ScrollProgressBar />
+    <>
+      {enabled && (
+        <>
+          <ReactLenis root options={options} />
+          <LenisGsapSync />
+          <ScrollProgressBar />
+        </>
+      )}
       {children}
-    </ReactLenis>
+    </>
   )
 }
