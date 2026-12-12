@@ -1,9 +1,18 @@
 import { ReactLenis, useLenis } from 'lenis/react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { createLenisOptions } from '@/lib/lenisOptions'
 import { ensureScrollTrigger, gsap, ScrollTrigger } from '@/lib/gsapScroll'
-import { NATIVE_SCROLL_QUERY, shouldUseSmoothScroll } from '@/lib/shouldUseSmoothScroll'
+import {
+  DESKTOP_SCROLL_EXCLUSIONS,
+  NATIVE_SCROLL_QUERY,
+  shouldUseSmoothScroll,
+  TOUCH_SCROLL_QUERY,
+} from '@/lib/shouldUseSmoothScroll'
+
+const desktopOptions = createLenisOptions()
+const touchOptions = createLenisOptions(true)
 
 /**
  * Integración oficial Lenis ↔ GSAP:
@@ -77,9 +86,11 @@ type SmoothScrollProviderProps = {
 }
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
+  const { pathname } = useLocation()
   const nativeScroll = useMediaQuery(NATIVE_SCROLL_QUERY)
-  const enabled = !nativeScroll && shouldUseSmoothScroll()
-  const [options] = useState(createLenisOptions)
+  const desktop = !useMediaQuery(DESKTOP_SCROLL_EXCLUSIONS)
+  const touch = useMediaQuery(TOUCH_SCROLL_QUERY) && pathname === '/'
+  const enabled = !nativeScroll && (desktop || touch) && shouldUseSmoothScroll()
 
   useEffect(() => {
     document.documentElement.dataset.smoothScroll = enabled ? 'lenis' : 'off'
@@ -92,9 +103,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     <>
       {enabled && (
         <>
-          <ReactLenis root options={options} />
+          <ReactLenis root options={touch ? touchOptions : desktopOptions} />
           <LenisGsapSync />
-          <ScrollProgressBar />
+          {desktop && <ScrollProgressBar />}
         </>
       )}
       {children}

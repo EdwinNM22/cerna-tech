@@ -11,7 +11,7 @@ export const lenisEasing = (t: number) =>
  * `autoRaf: false` → el reloj lo pone `gsap.ticker` (ver SmoothScrollProvider),
  * así Lenis, ScrollTrigger y los tweens comparten el mismo frame.
  */
-export function createLenisOptions(): LenisOptions {
+export function createLenisOptions(touch = false): LenisOptions {
   return {
     autoRaf: false,
     smoothWheel: true,
@@ -23,5 +23,18 @@ export function createLenisOptions(): LenisOptions {
     autoResize: true,
     overscroll: true,
     prevent: (node) => Boolean(node.closest('[data-lenis-prevent]')),
+    ...(touch && {
+      smoothWheel: false,
+      syncTouch: true,
+      touchMultiplier: 1.14,
+      // Keep some damping on release without making short swipes feel heavy.
+      touchInertiaExponent: 1.55,
+      syncTouchLerp: 0.11,
+      virtualScroll: ({ event, deltaX, deltaY }) =>
+        !('touches' in event) ||
+        (event.touches.length <= 1 &&
+          (event.type === 'touchstart' ||
+            (event.cancelable && Math.abs(deltaY) >= Math.abs(deltaX)))),
+    }),
   }
 }

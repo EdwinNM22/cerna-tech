@@ -22,7 +22,7 @@ export function LenisHeroParallax({
   const instance = useLenis(
     (lenis) => {
       const el = layerRef.current
-      if (!el) return
+      if (!el || lenis.options.syncTouch) return
       const scroll = Math.min(window.innerHeight, Math.max(0, lenis.scroll))
       const transform = `translate3d(0, ${scroll * strength}px, 0)`
       if (el.style.transform !== transform) el.style.transform = transform
@@ -38,7 +38,7 @@ export function LenisHeroParallax({
 
   useEffect(() => {
     const el = layerRef.current
-    if (instance || !el) return
+    if (!el || (instance && !instance.options.syncTouch)) return
     el.style.removeProperty('transform')
     el.style.removeProperty('opacity')
   }, [instance])

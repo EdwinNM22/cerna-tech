@@ -257,6 +257,11 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  html:has([data-home-loading]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   h1,
   h2,
   h3,
